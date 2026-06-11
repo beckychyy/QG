@@ -1,0 +1,1843 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>青甘大环线行程 App</title>
+  <meta name="theme-color" content="#176b87" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="青甘行程" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/app-icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/app-icon.svg" />
+  <style>
+    :root {
+      --ink: #202124;
+      --muted: #667085;
+      --line: #d8dee8;
+      --paper: #fafafa;
+      --panel: #ffffff;
+      --blue: #176b87;
+      --teal: #16817a;
+      --rust: #b95d36;
+      --green: #3f7d58;
+      --gold: #b3831b;
+      --danger: #b42318;
+      --shadow: 0 10px 30px rgba(28, 37, 49, .08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.55;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr);
+      gap: 22px;
+      align-items: stretch;
+      padding: 28px clamp(16px, 4vw, 44px) 18px;
+      background: #f5f7f8;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .hero-media {
+      min-height: 260px;
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.24)),
+        url("assets/mingsha-crescent.jpg");
+      background-size: cover;
+      background-position: center;
+      box-shadow: var(--shadow);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .stat b {
+      display: block;
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .today-card {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 6px 20px rgba(28, 37, 49, .05);
+    }
+
+    .today-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .today-card b {
+      display: block;
+      margin-top: 4px;
+      font-size: 24px;
+      line-height: 1.15;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 22px auto 64px;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 0;
+      background: rgba(250, 250, 250, .92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(216, 222, 232, .75);
+    }
+
+    .day-jump {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0 12px;
+      padding: 4px 0 8px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+    }
+
+    .day-jump a {
+      flex: 0 0 auto;
+      min-width: 132px;
+      padding: 8px 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      text-decoration: none;
+      scroll-snap-align: start;
+      box-shadow: 0 2px 8px rgba(28, 37, 49, .04);
+    }
+
+    .day-jump b {
+      display: block;
+      font-size: 13px;
+      line-height: 1.1;
+    }
+
+    .day-jump span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      white-space: nowrap;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .segmented {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      padding: 9px 12px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: var(--blue); }
+    .segmented button {
+      border: 0;
+      padding: 7px 10px;
+      border-radius: 6px;
+    }
+    .segmented button.active {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .notice {
+      margin: 14px 0 18px;
+      padding: 12px 14px;
+      border-left: 4px solid var(--gold);
+      background: #fff8e6;
+      border-radius: 8px;
+      color: #4f3b00;
+    }
+
+    .wardrobe-panel {
+      margin: 14px 0 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .wardrobe-head {
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #f8fafb;
+    }
+
+    .wardrobe-head h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .wardrobe-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .wardrobe-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .wardrobe-card {
+      border: 1px solid #e5eaf0;
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .wardrobe-card h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .wardrobe-card p {
+      margin: 0;
+      color: #344054;
+      font-size: 14px;
+    }
+
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,0,0,.12);
+      box-shadow: 0 1px 3px rgba(28, 37, 49, .08);
+    }
+
+    .outfit-plan {
+      border: 1px solid #d8ece7;
+      border-radius: 8px;
+      padding: 12px;
+      background: #f7fcfb;
+    }
+
+    .outfit-plan h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      letter-spacing: 0;
+      color: #175c55;
+    }
+
+    .outfit-plan ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .outfit-plan li {
+      color: #344054;
+      font-size: 14px;
+    }
+
+    .outfit-plan li + li {
+      margin-top: 5px;
+    }
+
+    .global-tips {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .tip-box {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .tip-box summary {
+      display: block;
+      padding: 12px 14px;
+      font-weight: 800;
+      color: var(--blue);
+      cursor: pointer;
+    }
+
+    .tip-box ul {
+      margin: 0;
+      padding: 0 16px 14px 32px;
+      color: #344054;
+      font-size: 14px;
+    }
+
+    .tip-box li + li {
+      margin-top: 6px;
+    }
+
+    .day-note {
+      border: 1px solid #e9d7a8;
+      border-radius: 8px;
+      background: #fffaf0;
+      overflow: hidden;
+    }
+
+    .day-note summary {
+      display: block;
+      padding: 10px 12px;
+      color: #7a4b00;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .day-note ul {
+      margin: 0;
+      padding: 0 14px 12px 30px;
+      color: #4f3b00;
+      font-size: 14px;
+    }
+
+    .map-panel {
+      margin: 16px 0 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .map-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .map-head h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+
+    .map-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .map-wrap {
+      padding: 10px;
+      overflow-x: auto;
+    }
+
+    .stay-map {
+      width: 100%;
+      min-width: 760px;
+      height: auto;
+      display: block;
+    }
+
+    .map-line {
+      fill: none;
+      stroke: #8aa2ae;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 2 10;
+    }
+
+    .map-dot {
+      fill: #fff;
+      stroke: var(--blue);
+      stroke-width: 4;
+    }
+
+    .map-dot.long {
+      stroke: var(--rust);
+    }
+
+    .map-label {
+      font-size: 13px;
+      fill: #24313a;
+      font-weight: 700;
+    }
+
+    .map-sub {
+      font-size: 11px;
+      fill: #667085;
+    }
+
+    .map-night {
+      font-size: 11px;
+      fill: #fff;
+      font-weight: 700;
+    }
+
+    .map-note {
+      fill: #f6f9fb;
+      stroke: #d8dee8;
+      rx: 8;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 12px;
+    }
+
+    details.day {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 4px 14px rgba(28, 37, 49, .04);
+      overflow: hidden;
+    }
+
+    details.day[open] {
+      border-color: rgba(23, 107, 135, .45);
+      box-shadow: var(--shadow);
+    }
+
+    summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 78px minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    .day-no {
+      min-height: 58px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--blue);
+      font-weight: 800;
+    }
+
+    .day:nth-child(3n) .day-no { background: var(--teal); }
+    .day:nth-child(4n) .day-no { background: var(--rust); }
+    .day:nth-child(5n) .day-no { background: var(--green); }
+
+    .summary-main h2 {
+      margin: 0 0 4px;
+      font-size: 19px;
+      letter-spacing: 0;
+    }
+
+    .summary-main p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .day-route-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .route-stat {
+      padding: 8px;
+      border-radius: 8px;
+      background: #f7fafb;
+      border: 1px solid #e5eaf0;
+    }
+
+    .route-stat strong {
+      display: block;
+      font-size: 13px;
+      line-height: 1.2;
+    }
+
+    .route-stat span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f0f4f7;
+      color: #344054;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .badge.warn { background: #fff1d6; color: #7a4b00; }
+    .badge.drive { background: #e9f6f4; color: #175c55; }
+    .badge.fuel { background: #edf6e9; color: #2c5a33; }
+    .badge.risk { background: #fff0ed; color: var(--danger); }
+
+    .chevron {
+      color: var(--muted);
+      font-size: 24px;
+      transition: transform .2s ease;
+    }
+
+    details[open] .chevron { transform: rotate(180deg); }
+
+    .content {
+      border-top: 1px solid var(--line);
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .info {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .info h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .info p, .info li {
+      color: #344054;
+      font-size: 14px;
+    }
+
+    .info p { margin: 0; }
+    .info ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .route-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .segment {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 110px 110px;
+      gap: 8px;
+      align-items: center;
+      padding: 9px 10px;
+      border: 1px solid #e5eaf0;
+      border-radius: 8px;
+      background: #fbfcfd;
+      font-size: 14px;
+    }
+
+    .segment strong { font-weight: 700; }
+    .segment span {
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .schedule {
+      display: grid;
+      gap: 8px;
+    }
+
+    .slot {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed #d8dee8;
+    }
+
+    .slot:last-child { border-bottom: 0; }
+    .time { color: var(--blue); font-weight: 700; }
+    .hotel {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: #f3f7ff;
+      color: #24426b;
+      font-size: 13px;
+    }
+
+    .spot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .spot-card {
+      border: 1px solid #e5eaf0;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+    }
+
+    .spot-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      background: #e8edf2;
+    }
+
+    .spot-visual {
+      min-height: 128px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        linear-gradient(135deg, rgba(23, 107, 135, .96), rgba(22, 129, 122, .88)),
+        linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,.12) 1px, transparent 1px);
+      background-size: auto, 18px 18px, 18px 18px;
+      color: #fff;
+    }
+
+    .spot-visual strong {
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .spot-visual span {
+      align-self: flex-start;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.18);
+      font-size: 12px;
+    }
+
+    .spot-body {
+      padding: 11px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .spot-body h4 {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: 0;
+    }
+
+    .spot-body p {
+      margin: 0;
+      color: #344054;
+      font-size: 13px;
+    }
+
+    .spot-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .spot-meta span {
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #f0f4f7;
+      color: #475467;
+      font-size: 12px;
+    }
+
+    .xhs-link {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 34px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #101828;
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .story-details {
+      border: 1px solid #e5eaf0;
+      border-radius: 8px;
+      background: #fbfcfd;
+      overflow: hidden;
+    }
+
+    .story-details summary {
+      display: block;
+      padding: 9px 10px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--blue);
+      cursor: pointer;
+    }
+
+    .story-details p {
+      padding: 0 10px 10px;
+      margin: 0;
+      color: #344054;
+      font-size: 13px;
+    }
+
+    .source {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .source a { color: var(--blue); }
+
+    @media (max-width: 900px) {
+      header { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid { grid-template-columns: 1fr; }
+      .wardrobe-grid { grid-template-columns: 1fr; }
+      .global-tips { grid-template-columns: 1fr; }
+      .spot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      summary { grid-template-columns: 58px minmax(0, 1fr) auto; }
+      .day-no { min-height: 48px; }
+      .segment { grid-template-columns: 1fr; }
+      .segment span { text-align: left; }
+    }
+
+    @media (max-width: 560px) {
+      main { width: min(100% - 20px, 1180px); }
+      header { padding: 20px 12px 14px; }
+      .hero-media { min-height: 180px; }
+      .toolbar { position: static; }
+      .stats { grid-template-columns: 1fr; }
+      .map-head { display: block; }
+      .spot-grid { grid-template-columns: 1fr; }
+      .day-route-strip { grid-template-columns: 1fr; }
+      summary {
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+      }
+      .day-no {
+        width: 54px;
+        min-height: 36px;
+        grid-row: 1;
+      }
+      .summary-main { grid-column: 1 / -1; }
+      .slot { grid-template-columns: 76px minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <section class="hero-copy">
+      <div>
+        <h1>青甘大环线每日行程</h1>
+      </div>
+    </section>
+    <div class="hero-media" role="img" aria-label="西北自驾公路风景"></div>
+  </header>
+
+  <main>
+    <nav id="dayJump" class="day-jump" aria-label="每日快捷导航"></nav>
+
+    <section class="global-tips" aria-label="全程注意事项">
+      <details class="tip-box" open>
+        <summary>全程必带</summary>
+        <ul>
+          <li>墨镜、防晒霜、雨伞/遮阳伞是硬需求；盐湖、沙漠、戈壁反光强，眼睛会非常累。</li>
+          <li>除敦煌白天很热外，青海段和高海拔路段早晚都要防风外套；6月建议薄冲锋衣或轻薄羽绒/抓绒。</li>
+          <li>高原不适因人而异，行程里有 3000m 上下路段；别剧烈运动、别饮酒，车上备氧气瓶或提前咨询医生更稳。</li>
+          <li>风沙段带丝巾/大披肩、口罩或魔术头巾、高帮袜/防沙鞋套；鸣沙山、黑独山、水上雅丹都用得上。</li>
+          <li>车上常备水、路餐、纸巾、湿巾、垃圾袋、充电宝、车充、润唇膏、肠胃药和晕车药。</li>
+        </ul>
+      </details>
+    </section>
+
+    <nav class="toolbar" aria-label="行程操作">
+      <div class="segmented" role="group" aria-label="展开控制">
+        <button id="expandAll" type="button">全部展开</button>
+        <button id="collapseAll" type="button">全部收起</button>
+      </div>
+      <button id="showFuel" type="button">只看加油/无人区提醒</button>
+      <button id="resetView" type="button">显示完整行程</button>
+    </nav>
+
+    <section class="map-panel" aria-label="住宿路线示意图">
+      <div class="map-head">
+        <div>
+          <h2>住宿路线示意图</h2>
+          <p>这不是导航地图，重点帮你快速看懂每天住在哪里、哪几天连住、哪几天车程较长。</p>
+        </div>
+        <span class="badge risk">U 型公路未纳入正式行程</span>
+      </div>
+      <div class="map-wrap" id="mapWrap"></div>
+    </section>
+
+    <section id="timeline" class="timeline" aria-label="每日行程"></section>
+
+    <p class="source">
+      天气与穿衣参考来源：中国天气网 7天/15天预报与生活指数；日落时间为按当地经纬度计算的北京时间近似值。参考页：
+      <a href="https://www.weather.com.cn/weather/101150101.shtml">西宁</a>、
+      <a href="https://www.weather.com.cn/weather/101160701.shtml">张掖</a>、
+      <a href="https://www.weather.com.cn/weather/101160808.shtml">敦煌</a>、
+      <a href="https://www.weather.com.cn/weather/101150901.shtml">格尔木</a>。
+    </p>
+  </main>
+
+  <script>
+    const FALLBACK_IMG = "assets/gobi-road.jpg";
+
+    const days = [
+      {
+        day: "D1", date: "6/16 周二", title: "西宁初到与夜市补给",
+        route: "飞抵西宁 → 取车 → 市区入住", distance: "约30km", drive: "约40分钟",
+        sunset: "20:33", weather: "西宁趋势：阴，约27/15℃，海拔约2200m，早晚凉。",
+        clothes: "短袖或薄长袖 + 薄外套；晚间可加轻便冲锋衣。第一天不要饮酒。",
+        hotel: "西宁酒店待确认",
+        fuel: "机场或市区取车后确认满油；D2 出发前必须补满。",
+        noMan: "无无人区，主要是城市道路。",
+        segments: [
+          ["机场/高铁站 → 西宁市区", "30km", "40分钟"]
+        ],
+        schedule: [
+          ["16:00前", "建议抵达西宁并取车，验车拍照、确认轮胎和备胎。"],
+          ["17:30", "入住酒店，轻量活动，超市补水、零食、防晒、润唇膏。"],
+          ["20:00", "晚餐后早睡，给第二天山路和丹霞日落留体力。"]
+        ],
+        sights: [
+          {
+            name: "西宁城市适应",
+            img: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=900&q=80",
+            look: "主要是适应海拔、补给和取车，不建议第一晚安排重景点。",
+            time: "1-2小时",
+            photo: "黄昏城市街景、晚餐记录即可。"
+          }
+        ],
+        blogger: [
+          "西宁市区温度通常比敦煌舒服，短袖或薄衬衣都可以；第一天别把自己排太满。",
+          "可把市区当作补给站：买水、防晒、润唇膏、墨镜、雨伞，第二天一早直接出发。",
+          "想吃当地口味可去夜市或清真餐馆，避开饭点排队更舒服。"
+        ],
+        tips: ["第一晚不要洗太久热水澡，避免高原不适。", "车内常备至少 6-8 瓶水。"]
+      },
+      {
+        day: "D2", date: "6/17 周三", title: "门源祁连山与张掖丹霞日落",
+        route: "西宁 → 门源 → 祁连草原/扁都口 → 七彩丹霞", distance: "约360-420km", drive: "约6-7小时",
+        sunset: "20:47", weather: "张掖 6/17 目前预报小雨，约30/19℃；稳定暖光概率偏低，但雨后云层开缝时丹霞颜色会更浓。山口温差明显。",
+        clothes: "薄长袖、防风外套、运动鞋；门源/达坂山风大，带雨具。",
+        hotel: "张掖丹霞附近酒店待确认",
+        fuel: "西宁出发前满油；门源或民乐可补；到张掖后建议补满。",
+        noMan: "非无人区，但山路与草原路段服务点间隔较长。",
+        segments: [
+          ["西宁 → 门源观景点", "约140km", "2-2.5小时"],
+          ["门源 → 祁连草原/扁都口", "约80-100km", "1.5-2小时"],
+          ["扁都口 → 张掖七彩丹霞", "约170-190km", "2.5-3小时"]
+        ],
+        schedule: [
+          ["07:30", "西宁出发，先加满油。"],
+          ["10:00", "门源观景，6月中旬多为绿田+雪山，不按油菜花海期待。"],
+          ["12:30", "草原/路边简餐，骑马控制在 1 小时内。"],
+          ["17:30", "进入七彩丹霞，重点看雨后层次；若西边云层打开，再等 20:00 前后的暖光。"],
+          ["20:47", "日落，建议日落后直接回景区外酒店。"]
+        ],
+        sights: [
+          {
+            name: "门源/达坂山",
+            img: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=900&q=80",
+            look: "看祁连山、草甸和远处雪峰。6月中旬不是油菜花盛花期，重点放在山景和公路风光。",
+            time: "30-45分钟",
+            photo: "用长焦拍雪山层次；风大时人像不要站太久。"
+          },
+          {
+            name: "祁连草原/扁都口",
+            img: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80",
+            look: "沿途是雪山、草坡、峡谷和牧场，适合做路途中最舒服的风景停靠。",
+            time: "45-75分钟",
+            photo: "不要贪多停车，选安全观景点拍一组就继续赶丹霞。"
+          },
+          {
+            name: "张掖七彩丹霞",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Zhangye%20Danxia%20National%20Geological%20Park.jpg",
+            look: "看彩色砂岩层理、观景台全景和日落暖光。雨后或傍晚颜色最厚。",
+            time: "2-2.5小时",
+            photo: "17:30后进景区，日落前45分钟开始守观景台。"
+          }
+        ],
+        blogger: [
+          "每天几百公里在车上是青甘环线常态，今天不要睡懒觉，早出发才有丹霞日落。",
+          "门源 6 月中旬不是油菜花盛花期，按雪山、草甸、公路风景来期待更合适。",
+          "张掖丹霞真正的看点是傍晚光线；如果 6/17 持续小雨，稳定金色暖光概率偏低，但雨后地貌颜色会更厚。",
+          "当天建议 16:30-17:00 到景区，先看云层。如果西边天边变亮，就继续等日落；如果整片低云压住，就当作雨后丹霞观景，不硬等到太晚。"
+        ],
+        tips: ["今天的重点是赶丹霞傍晚光线，不要在门源停太久。", "雨后丹霞颜色更厚，但栈道会滑。"]
+      },
+      {
+        day: "D3", date: "6/18 周四", title: "嘉峪关关城与河西走廊",
+        route: "张掖 → 嘉峪关关城 → 瓜州", distance: "约590km", drive: "约6.5-7小时",
+        sunset: "21:10", weather: "河西走廊白天偏热，张掖/嘉峪关多在30℃以上，午后晒。",
+        clothes: "短袖 + 防晒衣；关城暴晒，帽子、墨镜、防晒霜必备。",
+        hotel: "瓜州酒店待确认",
+        fuel: "张掖满油出发；嘉峪关午餐时补满；瓜州到达后再补到满油。",
+        noMan: "高速/国道路段为主，不算无人区，但戈壁公路疲劳感强。",
+        segments: [
+          ["张掖丹霞 → 嘉峪关", "约220km", "2.5小时"],
+          ["嘉峪关 → 瓜州", "约370km", "4小时"]
+        ],
+        schedule: [
+          ["07:30", "张掖出发，今天长途，三人轮换。"],
+          ["10:00-12:30", "嘉峪关关城游览。"],
+          ["13:30", "嘉峪关市区午餐并加油。"],
+          ["18:00", "抵达瓜州，早休息。"]
+        ],
+        sights: [
+          {
+            name: "嘉峪关关城",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Jiayuguan%20Fort.jpg",
+            look: "看明长城西端关城、城楼、瓮城和戈壁边塞感，是丝路关隘的代表点。",
+            time: "2-2.5小时",
+            photo: "上午光线硬但人少，城楼外轮廓和关城纵深最好拍。"
+          },
+          {
+            name: "河西走廊戈壁公路",
+            img: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=900&q=80",
+            look: "今天更多是路途体验，能感受到从绿洲到戈壁的变化。",
+            time: "路过",
+            photo: "只在安全服务区/停车区拍，公路中间拍照不建议。"
+          }
+        ],
+        blogger: [
+          "住宿只是落脚点，瓜州不是为了慢下来体验酒店，而是为了第二天去榆林窟和敦煌更顺。",
+          "河西走廊沿路已经很有戈壁感，看到安全停车点和好光线可以拍，不必把所有沙漠照留到鸣沙山。",
+          "今天长途疲劳感强，三个人轮换比多加景点更重要。"
+        ],
+        tips: ["今天不建议加悬臂长城/长城第一墩，除非全员状态很好。", "高速横风和区间测速多，别赶。"]
+      },
+      {
+        day: "D4", date: "6/19 周五 端午", title: "大地之子榆林窟与鸣沙山",
+        route: "瓜州 → 大地之子 → 榆林窟 → 敦煌 → 鸣沙山", distance: "约280-320km", drive: "约4.5-5小时",
+        sunset: "21:13", weather: "敦煌近期预报显示35℃上下，景区体感更晒；夜晚沙漠转凉。",
+        clothes: "白天短袖/防晒衣，晚间薄外套；沙漠建议高帮袜或防沙鞋套。",
+        hotel: "敦煌酒店待确认",
+        fuel: "瓜州出发前满油；到敦煌市区后看油量，若低于半箱就补满。",
+        noMan: "榆林窟到敦煌中间补给稀疏，不算严格无人区，但不要空油空水。",
+        segments: [
+          ["瓜州 → 大地之子", "约25km", "30分钟"],
+          ["大地之子 → 榆林窟", "约60-70km", "1-1.2小时"],
+          ["榆林窟 → 敦煌市区", "约170-180km", "2.5小时"],
+          ["敦煌市区 → 鸣沙山月牙泉", "约6km", "15-20分钟"]
+        ],
+        schedule: [
+          ["07:30", "瓜州出发，先拍大地之子，控制 30 分钟。"],
+          ["09:30-11:30", "榆林窟，若约到特窟可适当延长。"],
+          ["14:30", "抵达敦煌酒店，办理入住、休息。"],
+          ["16:30", "进入鸣沙山月牙泉，端午节建议早进园。"],
+          ["19:30-21:13", "沙丘落日窗口，日落前后最出片。"],
+          ["20:00后", "看景区当天星空合唱/夜游活动，以官方公告为准。"]
+        ],
+        sights: [
+          {
+            name: "大地之子",
+            img: "https://images.unsplash.com/photo-1539650116574-75c0c6d73f6e?auto=format&fit=crop&w=900&q=80",
+            look: "戈壁上的巨型雕塑，适合作为瓜州到敦煌路上的短暂停靠点。",
+            time: "20-30分钟",
+            photo: "早上光线低，适合拍人与雕塑比例；不要停太久影响榆林窟。"
+          },
+          {
+            name: "榆林窟",
+            img: "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=900&q=80",
+            look: "看敦煌石窟体系中更安静的一支，壁画艺术价值高，人流通常少于莫高窟。",
+            time: "1.5-2小时",
+            photo: "洞窟内按规定不可拍照，外景和入口留念即可。"
+          },
+          {
+            name: "鸣沙山月牙泉",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Crescent%20Lake%20from%20the%20Singing%20Sand%20Dunes%20(20230918101214).jpg",
+            look: "看沙山、月牙形绿洲、沙丘日落和夜间活动，是敦煌最有现场氛围的一晚。",
+            time: "4-5小时",
+            photo: "爬到沙丘高处俯拍月牙泉，日落前后最稳。"
+          }
+        ],
+        blogger: [
+          "敦煌是全程少数真正热的地方，白天按防晒和补水优先，别硬扛。",
+          "鸣沙山若有万人合唱/演唱会，想要好位置就 18:00 左右进园；晚了沙丘人多、上行道拥挤。",
+          "不一定要骑骆驼，体验因人而异；沙子细、走路费劲，鞋套和高帮袜更实用。",
+          "夜间活动结束后把水瓶和垃圾带走，这是博主反复强调的点。"
+        ],
+        tips: ["鸣沙山活动常随景区公告变化，先买景区票，活动是否单独票以官方小程序为准。", "端午人多，别把晚餐排在进园前太晚。"]
+      },
+      {
+        day: "D5", date: "6/20 周六", title: "敦煌市区与又见敦煌",
+        route: "敦煌市区休整 → 又见敦煌剧场", distance: "约30-50km", drive: "市内短途",
+        sunset: "21:14", weather: "敦煌白天炎热干燥，紫外线强；室内剧场空调可能偏凉。",
+        clothes: "白天清凉防晒，晚上带薄外套；剧场不建议穿拖鞋。",
+        hotel: "敦煌酒店待确认",
+        fuel: "不必专门加油；若油量低于半箱，顺手在市区补。",
+        noMan: "无无人区。",
+        segments: [
+          ["酒店 → 敦煌博物馆/市区", "约5-10km", "15-20分钟"],
+          ["市区 → 又见敦煌剧场", "约10-15km", "20-25分钟"],
+          ["剧场 → 酒店", "约10-15km", "20-25分钟"]
+        ],
+        schedule: [
+          ["上午", "睡到自然醒，酒店拍照或敦煌博物馆。"],
+          ["15:00", "午休，避开最晒时段。"],
+          ["18:00", "市区晚餐，别吃太赶。"],
+          ["19:15", "出发去又见敦煌剧场。"],
+          ["20:00", "观看《又见敦煌》。剧场在莫高窟数字展示中心附近，不在鸣沙山。"]
+        ],
+        sights: [
+          {
+            name: "敦煌博物馆",
+            img: "https://images.unsplash.com/photo-1566127992631-137a642a90f4?auto=format&fit=crop&w=900&q=80",
+            look: "补丝路、汉唐边塞、敦煌文书和莫高窟背景，适合放在演出前做文化预热。",
+            time: "1.5-2小时",
+            photo: "室内以记录为主，别排太满，下午要午休。"
+          },
+          {
+            name: "《又见敦煌》",
+            img: "https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=900&q=80",
+            look: "沉浸式剧场体验，适合在莫高窟前一天看，帮助进入敦煌故事线。",
+            time: "约90分钟",
+            photo: "以现场外景和票根记录为主，演出内按剧场规定。"
+          }
+        ],
+        blogger: [
+          "《又见敦煌》比普通打卡更值得，适合帮助理解莫高窟和敦煌文化。",
+          "敦煌市区美食可重点关注驴肉黄面、胡羊焖饼、羊肉类、杏皮水；沙洲夜市适合逛，但正餐可选夜市外口碑店。",
+          "牛奶鸡蛋醪糟要买热的现做版本，冷掉的口感会差很多。"
+        ],
+        tips: ["这一天是全程最舒服的缓冲日，建议不要加西线。", "演出结束后回市区可简单夜宵，不要熬太晚。"]
+      },
+      {
+        day: "D6", date: "6/21 周日", title: "莫高窟",
+        route: "敦煌市区 → 莫高窟数字展示中心 → 市区", distance: "约30-45km", drive: "约1小时总计",
+        sunset: "21:13", weather: "敦煌白天仍热，洞窟内外温差不大，但等待区暴晒。",
+        clothes: "薄长袖防晒、舒适鞋；洞窟参观不适合大包和复杂拍摄装备。",
+        hotel: "敦煌酒店待确认",
+        fuel: "晚上回市区后必须加满油，为 D7 当金山和大柴旦段准备。",
+        noMan: "无无人区；但第二天开始补给稀疏，今晚备水备午餐。",
+        segments: [
+          ["敦煌市区 → 莫高窟数字展示中心", "约9-15km", "20-30分钟"],
+          ["莫高窟 → 敦煌市区", "约9-15km", "20-30分钟"]
+        ],
+        schedule: [
+          ["上午", "休整，不安排重项目。"],
+          ["12:30", "市区午餐，吃饱。"],
+          ["14:30", "出发去莫高窟数字展示中心。"],
+          ["15:30-19:00", "A 类票参观：数字电影 + 摆渡车 + 洞窟讲解。"],
+          ["20:00", "晚餐后加满油，买第二天路餐和水。"]
+        ],
+        sights: [
+          {
+            name: "莫高窟",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Mogao%20Caves%2C%20Dunhuang%2C%20China.jpg",
+            look: "看数字电影、窟区外立面和讲解员带看的代表洞窟。重点听壁画故事和时代线。",
+            time: "3-3.5小时",
+            photo: "洞窟内不可拍照，外面九层楼和栈道可拍。"
+          },
+          {
+            name: "莫高窟数字展示中心",
+            img: "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=900&q=80",
+            look: "A 类票从这里进入，先看数字电影再摆渡到窟区。",
+            time: "按票务流程",
+            photo: "这里主要是集合点，别把时间卡太死。"
+          }
+        ],
+        blogger: [
+          "莫高窟旺季必须提前预约，你已经订到 A 类票是优势；别临时改成应急票。",
+          "排队和天气都会消耗体力，上午不要再塞西线或强度大的项目。",
+          "看莫高窟不要只追求拍照，重点听讲解和洞窟时代线。"
+        ],
+        tips: ["莫高窟禁止洞窟内拍照，轻装跟紧讲解员。", "如果临时想周日看《又见敦煌》，也可接上，但周一必须只到大柴旦。"]
+      },
+      {
+        day: "D7", date: "6/22 周一", title: "当金山黑独山与大柴旦",
+        route: "敦煌 → 阿克塞 → 当金山 → 黑独山 → 大柴旦", distance: "约360-390km", drive: "约5.5-6.5小时",
+        sunset: "21:04", weather: "当金山高海拔风大，大柴旦夜间明显冷；按10-25℃体感准备。",
+        clothes: "短袖打底 + 防风外套/薄羽绒或抓绒；墨镜、防晒、润唇膏。",
+        hotel: "大柴旦酒店待确认",
+        fuel: "敦煌满油出发；阿克塞能补就补；到大柴旦后必须补满。",
+        noMan: "重点稀疏补给段：阿克塞后翻当金山至大柴旦，山路、货车、长下坡多。",
+        segments: [
+          ["敦煌 → 阿克塞", "约95-110km", "1.5小时"],
+          ["阿克塞 → 当金山垭口", "约80-100km", "1.5-2小时"],
+          ["当金山 → 黑独山", "约140-160km", "2-2.5小时"],
+          ["黑独山 → 大柴旦镇", "约20-30km", "30-40分钟"]
+        ],
+        schedule: [
+          ["08:00", "敦煌满油出发。"],
+          ["09:30", "阿克塞短休，可加油、上厕所。"],
+          ["12:30", "翻过当金山后找安全区域吃路餐。"],
+          ["15:00", "黑独山快拍 40-60 分钟，风大别深入非铺装路。"],
+          ["17:00", "入住大柴旦，洗车/补给/加满油。"],
+          ["20:15-21:04", "若体力好，可去翡翠湖附近看落日；累就留到 D8。"]
+        ],
+        sights: [
+          {
+            name: "当金山路段",
+            img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
+            look: "看从敦煌盆地翻入柴达木的地貌变化，重点是安全通过，不是游玩点。",
+            time: "路过",
+            photo: "只在正规停车点拍，长下坡和弯道不要停车。"
+          },
+          {
+            name: "黑独山",
+            img: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=900&q=80",
+            look: "黑色砂石山体和荒漠地貌，适合拍冷峻、月球表面感的照片。",
+            time: "40-60分钟",
+            photo: "穿浅色衣服更出片；不要离车太远，不深入非铺装路。"
+          },
+          {
+            name: "大柴旦落脚",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Dachaidan%20Emerald%20Lake.jpg",
+            look: "今天新增住宿点，用来把原本硬开的 D7 拆开，顺便补给和休整。",
+            time: "住宿休整",
+            photo: "如果状态好，傍晚可去翡翠湖附近看光线。"
+          }
+        ],
+        blogger: [
+          "从敦煌进入柴达木后，沿路戈壁和荒漠本身就很出片，遇到安全停车点可以拍，不必等网红点。",
+          "黑独山风沙大，手机、帽子、包都要拿稳；穿搭利索一点，别穿太复杂的裙摆。",
+          "大柴旦适合当落脚点和补给点，晚上吃点热乎的，比继续硬开更聪明。"
+        ],
+        tips: ["当金山不要跟大货车太近，下坡用低挡控制车速。", "黑独山不要越野深入，手机信号和救援都不稳定。"]
+      },
+      {
+        day: "D8", date: "6/23 周二", title: "大柴旦翡翠湖与水上雅丹",
+        route: "大柴旦 → 翡翠湖/补给 → G315 → 水上雅丹", distance: "约230-260km", drive: "约3.5-4小时",
+        sunset: "21:12", weather: "柴达木盆地干燥多风，白天晒、夜间冷；水上雅丹星空等待时体感低。",
+        clothes: "防晒衣 + 防风外套；夜间看星空带抓绒/薄羽绒。",
+        hotel: "水上雅丹酒店待确认",
+        fuel: "大柴旦出发前必须满油；水上雅丹周边补给有限，不要依赖景区加油。",
+        noMan: "重点稀疏补给段：G315 大柴旦至水上雅丹，戈壁长直路，服务区少。",
+        segments: [
+          ["大柴旦镇 → 翡翠湖", "约12km", "20分钟"],
+          ["翡翠湖 → 水上雅丹", "约220-240km", "3-3.5小时"]
+        ],
+        schedule: [
+          ["09:30", "大柴旦早餐、加满油、买水和午餐。"],
+          ["10:00-11:30", "翡翠湖轻松拍照，避开过久暴晒。"],
+          ["12:00", "从大柴旦方向出发去水上雅丹。"],
+          ["16:00", "抵达水上雅丹，办理入住。"],
+          ["19:45-21:12", "水上雅丹落日窗口。"],
+          ["22:30后", "视天气看星空，注意保暖。"]
+        ],
+        sights: [
+          {
+            name: "大柴旦翡翠湖",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Dachaidan%20Emerald%20Lake.jpg",
+            look: "看蓝绿盐湖、白色盐岸和远山倒影，天气晴朗时颜色最漂亮。",
+            time: "1-1.5小时",
+            photo: "穿红、白、黑都容易出片；中午反光强，墨镜必备。"
+          },
+          {
+            name: "G315 戈壁路",
+            img: "https://images.unsplash.com/photo-1473580044384-7ba9967e16a0?auto=format&fit=crop&w=900&q=80",
+            look: "今天会经过开阔戈壁公路。U 型公路不纳入正式行程，只按安全路过处理。",
+            time: "路过",
+            photo: "不建议在车道中间停车拍照，优先安全停车区。"
+          },
+          {
+            name: "水上雅丹",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Water%20Yardang.jpg",
+            look: "看雅丹地貌与湖水结合，傍晚金色光线和夜晚星空是核心。",
+            time: "傍晚+夜间",
+            photo: "日落前1小时到湖边，晚上看星空要加衣服。"
+          }
+        ],
+        blogger: [
+          "翡翠湖离大柴旦很近，湖色漂亮但风会毁发型；盘发、帽子、防风外套更实用。",
+          "水上雅丹常有检票和观光车末班时间，务必按当天官方公告提前到，不要卡点。",
+          "阴天的水上雅丹也有另一种荒凉美，不要只按网上晴天照片预设心情。"
+        ],
+        tips: ["G315 看到正规加油站和厕所就用，不要赌下一个。", "无人机/拍摄设备注意景区规定和风力。"]
+      },
+      {
+        day: "D9", date: "6/24 周三", title: "水上雅丹日出与察尔汗盐湖",
+        route: "水上雅丹 → 察尔汗盐湖 → 格尔木", distance: "约300-330km", drive: "约4.5-5小时",
+        sunset: "21:02", weather: "格尔木一带高原干燥，白天20℃以上，风起时体感偏凉。",
+        clothes: "薄长袖、防晒衣、墨镜；盐湖边反光强，鞋套/拖鞋按景区要求准备。",
+        hotel: "格尔木酒店待确认",
+        fuel: "前一晚或 D8 大柴旦满油支撑到格尔木；到格尔木后必须补满。",
+        noMan: "水上雅丹至察尔汗途中补给偏少，属于长距离戈壁行车。",
+        segments: [
+          ["水上雅丹 → 察尔汗盐湖", "约240-260km", "3.5小时"],
+          ["察尔汗盐湖 → 格尔木市区", "约60km", "1小时"]
+        ],
+        schedule: [
+          ["06:30", "早起看水上雅丹日出，之后早餐。"],
+          ["08:30", "离开水上雅丹。"],
+          ["12:30", "抵达察尔汗盐湖附近，午餐简化。"],
+          ["13:30-15:30", "察尔汗盐湖游览。"],
+          ["17:00", "到格尔木入住，洗衣补给。"],
+          ["晚间", "加满油，检查胎压。"]
+        ],
+        sights: [
+          {
+            name: "水上雅丹日出",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Water%20Yardang.jpg",
+            look: "住景区内的价值就在清晨和傍晚，人少、光线低、地貌层次清楚。",
+            time: "45-60分钟",
+            photo: "日出前20分钟出门，风大时注意保暖。"
+          },
+          {
+            name: "察尔汗盐湖",
+            img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+            look: "看大面积盐湖、盐花、万丈盐桥一带的开阔感。反光强，视觉很干净。",
+            time: "1.5-2小时",
+            photo: "带墨镜，人物尽量穿纯色；风大时湖面倒影会弱。"
+          },
+          {
+            name: "格尔木补给",
+            img: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=900&q=80",
+            look: "格尔木是后半程重要补给点，适合洗衣、吃正餐、检查车况。",
+            time: "住宿休整",
+            photo: "不用特别拍，重点是恢复体力。"
+          }
+        ],
+        blogger: [
+          "如果茶卡和察尔汗二选一，博主更推荐察尔汗：尺度更大、更震撼，也更像真正的盐湖地貌。",
+          "盐湖反光会让眼睛睁不开，墨镜不是装饰，是必需品。",
+          "格尔木主要当作住宿和补给落脚点，不用期待太多游玩。"
+        ],
+        tips: ["盐湖反光非常强，墨镜比拍照道具更重要。", "今天到格尔木后好好吃饭休整。"]
+      },
+      {
+        day: "D10", date: "6/25 周四", title: "都兰长途与茶卡盐湖",
+        route: "格尔木 → 都兰 → 茶卡盐湖镇", distance: "约470km", drive: "约6-6.5小时",
+        sunset: "20:47", weather: "都兰/茶卡海拔高，早晚冷；按白天15-24℃、夜间个位数到十几度准备。",
+        clothes: "长袖 + 防风外套；茶卡盐湖风大，裙装拍照也要带保暖外套。",
+        hotel: "茶卡酒店待确认",
+        fuel: "格尔木满油出发；都兰必须补油；到茶卡后按返程油量决定是否补满。",
+        noMan: "不是严格无人区，但格尔木到都兰、都兰到茶卡城镇间距长，不能空油。",
+        segments: [
+          ["格尔木 → 都兰", "约150km", "2小时"],
+          ["都兰 → 茶卡", "约320km", "4小时"]
+        ],
+        schedule: [
+          ["08:00", "格尔木满油出发。"],
+          ["10:30", "都兰休息、加油、午餐或打包。"],
+          ["15:30-16:30", "抵达茶卡，入住休整。"],
+          ["19:15-20:47", "如果天气好，可安排茶卡盐湖傍晚；若累，改 D11 清晨。"]
+        ],
+        sights: [
+          {
+            name: "都兰中途休整",
+            img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
+            look: "今天主要借都兰吃饭、加油、休息，不建议增加太多游玩。",
+            time: "45-75分钟",
+            photo: "路途记录即可。"
+          },
+          {
+            name: "茶卡盐湖",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Chaka%20Salt%20Lake.jpg",
+            look: "看天空之镜、盐湖倒影、小火车和盐雕。倒影非常看天气和风。",
+            time: "2小时",
+            photo: "傍晚或清晨最适合；风大时不要强求镜面。"
+          }
+        ],
+        blogger: [
+          "茶卡盐湖人多时体验会下降，尤其晴天反光强、拍照排队多；把期待放在清晨/傍晚光线，不要执着网图同款。",
+          "如果 D9 已经认真玩了察尔汗，茶卡可以轻量打卡，避免盐湖审美疲劳。",
+          "茶卡镇住宿以落脚为主，不要按度假酒店期待。"
+        ],
+        tips: ["今天路程长但路况相对直，容易犯困，仍需轮换。", "茶卡拍倒影要看风，风大时不必硬等。"]
+      },
+      {
+        day: "D11", date: "6/26 周五", title: "青海湖公路与返程西宁",
+        route: "茶卡 → 青海湖 → 西宁/机场", distance: "约300-340km", drive: "约4.5-5小时",
+        sunset: "20:43", weather: "青海湖边风大，湖边体感低于西宁；午后紫外线强。",
+        clothes: "长袖、防风外套、帽子；湖边拍照不要只穿单薄衣物。",
+        hotel: "西宁酒店/返程航班待确认",
+        fuel: "茶卡出发前补足；共和/倒淌河可再补；还车前在机场附近加满。",
+        noMan: "非无人区，旅游路段补给较多，但环湖边风大车多。",
+        segments: [
+          ["茶卡 → 青海湖西侧/黑马河一带", "约150km", "2小时"],
+          ["青海湖 → 西宁", "约150-190km", "2.5-3小时"]
+        ],
+        schedule: [
+          ["08:00", "若 D10 没去茶卡盐湖，可清晨进湖区拍照。"],
+          ["10:30", "离开茶卡去青海湖。"],
+          ["12:30-14:00", "青海湖边午餐和拍照。"],
+          ["16:30-17:30", "抵达西宁，还车或入住。"],
+          ["20:00后", "若当天飞，建议航班不早于 20:00；更稳是住一晚。"]
+        ],
+        sights: [
+          {
+            name: "青海湖",
+            img: "https://commons.wikimedia.org/wiki/Special:FilePath/Qinghai%20Lake.jpg",
+            look: "看高原湖泊、草地、远山和湖边公路，是环线收尾的大场景。",
+            time: "1.5-2小时",
+            photo: "湖边风大，下午蓝色最深；找正规观景点或牧民小道。"
+          },
+          {
+            name: "返程西宁",
+            img: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=900&q=80",
+            look: "最后一天以稳妥返程、还车、航班缓冲为主。",
+            time: "半天",
+            photo: "如果时间紧，不要为拍照耽误还车和航班。"
+          }
+        ],
+        blogger: [
+          "青海湖不是一个单点景区，而是一整圈湖岸风景；不必执着二郎剑等热门景区。",
+          "路边风景好看时，在合法安全位置停车拍照就好，别把车开进草地。",
+          "最后一天优先保证还车和航班缓冲，别为了一个机位把返程搞紧。"
+        ],
+        tips: ["青海湖边不要随便把车开进草地，容易陷车也可能产生纠纷。", "还车前拍照留证，确认油量和押金规则。"]
+      }
+    ];
+
+    const stayPoints = [
+      { day: "D1", place: "西宁", night: "住1晚", x: 660, y: 330, note: "取车" },
+      { day: "D2", place: "张掖丹霞", night: "住1晚", x: 500, y: 210, note: "丹霞日落" },
+      { day: "D3", place: "瓜州", night: "住1晚", x: 335, y: 180, note: "长途" },
+      { day: "D4-D6", place: "敦煌", night: "住3晚", x: 190, y: 235, note: "鸣沙山 / 又见敦煌 / 莫高窟" },
+      { day: "D7", place: "大柴旦", night: "住1晚", x: 315, y: 365, note: "新增落脚点" },
+      { day: "D8", place: "水上雅丹", night: "住1晚", x: 150, y: 430, note: "补给稀疏" },
+      { day: "D9", place: "格尔木", night: "住1晚", x: 415, y: 485, note: "重要补给" },
+      { day: "D10", place: "茶卡", night: "住1晚", x: 585, y: 430, note: "盐湖" },
+      { day: "D11", place: "青海湖/西宁", night: "返程", x: 695, y: 380, note: "收官" }
+    ];
+
+    const imageOverrides = {
+      "西宁城市适应": "https://commons.wikimedia.org/wiki/Special:FilePath/Xining%20city.jpg",
+      "门源/达坂山": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Qilian_in_Qilian_Qinghai.jpg/800px-Qilian_in_Qilian_Qinghai.jpg",
+      "祁连草原/扁都口": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Qilian_in_Qilian_Qinghai.jpg/800px-Qilian_in_Qilian_Qinghai.jpg",
+      "张掖七彩丹霞": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Zhangye_National_Geopark_5.jpg/900px-Zhangye_National_Geopark_5.jpg",
+      "嘉峪关关城": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Jiayu_Guan_2014.01.01_11-03-14.jpg/900px-Jiayu_Guan_2014.01.01_11-03-14.jpg",
+      "河西走廊戈壁公路": "https://commons.wikimedia.org/wiki/Special:FilePath/Hexi%20Corridor%20landscape.jpg",
+      "大地之子": "https://p3.itc.cn/q_70/images03/20210707/7ba88d3bb0ed4d39b6f6578f32e5a7c8.jpeg",
+      "榆林窟": "https://www.chinadiscovery.com/assets/images/gansu/yulin-caves/yulin-caves-cliff.jpg",
+      "鸣沙山月牙泉": "https://commons.wikimedia.org/wiki/Special:FilePath/Crescent%20Lake%20from%20the%20Singing%20Sand%20Dunes%20(20230918101214).jpg",
+      "敦煌博物馆": "https://commons.wikimedia.org/wiki/Special:FilePath/Dunhuang%20Museum.jpg",
+      "《又见敦煌》": "https://commons.wikimedia.org/wiki/Special:FilePath/Dunhuang%20desert%20night.jpg",
+      "莫高窟": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/%E8%8E%AB%E9%AB%98%E7%AA%9F%E4%B9%9D%E5%B1%82%E6%A5%BC_-_panoramio.jpg/900px-%E8%8E%AB%E9%AB%98%E7%AA%9F%E4%B9%9D%E5%B1%82%E6%A5%BC_-_panoramio.jpg",
+      "莫高窟数字展示中心": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/%E8%8E%AB%E9%AB%98%E7%AA%9F%E4%B9%9D%E5%B1%82%E6%A5%BC_-_panoramio.jpg/900px-%E8%8E%AB%E9%AB%98%E7%AA%9F%E4%B9%9D%E5%B1%82%E6%A5%BC_-_panoramio.jpg",
+      "当金山路段": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Qilian_in_Qilian_Qinghai.jpg/800px-Qilian_in_Qilian_Qinghai.jpg",
+      "黑独山": "https://pica.zhimg.com/80/v2-a12877bb72d80c83433231f68df8404c_1440w.webp",
+      "大柴旦落脚": "https://imagepphcloud.thepaper.cn/pph/image/172/551/694.jpg",
+      "大柴旦翡翠湖": "https://imagepphcloud.thepaper.cn/pph/image/172/551/694.jpg",
+      "G315 戈壁路": "https://commons.wikimedia.org/wiki/Special:FilePath/Gobi%20Desert%20road.jpg",
+      "水上雅丹": "https://commons.wikimedia.org/wiki/Special:FilePath/Water%20Yardang.jpg",
+      "水上雅丹日出": "https://commons.wikimedia.org/wiki/Special:FilePath/Water%20Yardang.jpg",
+      "察尔汗盐湖": "https://commons.wikimedia.org/wiki/Special:FilePath/Qarhan%20Salt%20Lake.jpg",
+      "格尔木补给": "https://commons.wikimedia.org/wiki/Special:FilePath/Golmud.jpg",
+      "都兰中途休整": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Qilian_in_Qilian_Qinghai.jpg/800px-Qilian_in_Qilian_Qinghai.jpg",
+      "茶卡盐湖": "https://commons.wikimedia.org/wiki/Special:FilePath/Chaka%20Salt%20Lake.jpg",
+      "青海湖": "https://commons.wikimedia.org/wiki/Special:FilePath/Qinghai%20Lake%202016.jpg",
+      "返程西宁": "https://commons.wikimedia.org/wiki/Special:FilePath/Xining%20city.jpg"
+    };
+
+    const deepStories = {
+      "门源/达坂山": "门源所在的祁连山东段，是河西走廊和青海高原之间的过渡地带。6月中旬不要把它想成金色花海，更像是一堂地貌课：雪山、水汽、草甸和农田被压在同一个宽阔盆地里。你可以把这里当作从城市进入高原的第一幕。",
+      "祁连草原/扁都口": "扁都口一线是古代青海进入河西走廊的重要通道之一。它的好看不在某个单一景点，而在车窗外地貌不断切换：草坡、峡谷、雪山、牧场，是青甘环线里最适合慢慢进入状态的一段。",
+      "张掖七彩丹霞": "张掖丹霞的颜色来自砂岩、砾岩和矿物沉积，后期被构造运动抬升、倾斜，再经风雨剥蚀成层层彩带。旅行时不用记复杂地质名词，只要记住：傍晚低角度光线会把红、黄、灰、白的层理拉出来，所以日落前才是它真正开场。",
+      "嘉峪关关城": "嘉峪关是明长城西端最重要的关隘之一，卡在河西走廊最窄处。你在城墙上看到的不是孤立城堡，而是军事防线、贸易通道和边塞心理的交汇点。站在城楼上往戈壁看，会更容易理解古人说的“出关”。",
+      "大地之子": "《大地之子》不是传统景区，而是一件放在戈壁里的公共艺术。巨婴伏卧在荒漠中，尺度巨大却姿态柔软，形成强烈反差。它最适合短暂停留：看人与土地、生命与荒漠之间的关系，不建议攀爬。",
+      "榆林窟": "榆林窟常被称作莫高窟的姊妹窟。它没有莫高窟那么拥挤，但壁画线条和色彩非常值得慢看，尤其适合在正式看莫高窟前建立审美参照。洞窟内不要急着找“网红画面”，跟着讲解听时代和题材变化更有收获。",
+      "鸣沙山月牙泉": "鸣沙山月牙泉的核心奇观是“沙泉共生”：流动沙丘包围一弯泉水，却没有把泉完全吞没。玩法上不要太早进沙漠暴晒，傍晚爬到沙丘高处，看月牙泉、驼队、落日和夜游活动叠在一起，体验最完整。",
+      "敦煌博物馆": "敦煌博物馆适合当作莫高窟前的知识铺垫。你会看到汉简、丝路交通、边塞军事和敦煌地方史，它能帮你把“壁画很美”升级成“为什么这里会产生这样的文明交汇”。",
+      "《又见敦煌》": "《又见敦煌》更像进入敦煌叙事的情绪入口。它不是单纯复述历史，而是把商旅、守边、信仰和离别做成沉浸体验。放在莫高窟前一天看很合适，第二天看洞窟时会更容易进入人物和时代。",
+      "莫高窟": "莫高窟不是一个普通寺庙景点，而是一座跨越千年的图像档案馆。北朝的清瘦、唐代的丰腴、西夏和元代的多元风格，都藏在洞窟里。参观时跟紧讲解员，先听故事和题材，再看色彩与线条，收获会大很多。",
+      "黑独山": "黑独山的魅力在荒凉和克制。黑灰色山体、砂石坡面和空旷戈壁，会形成很强的“异星感”。它不是成熟景区，边界感要强：不深入、不越野、不离车太远，拍到感觉就走。",
+      "大柴旦翡翠湖": "翡翠湖的颜色来自盐湖卤水和矿物质，不同池子会呈现蓝绿、奶蓝、深绿等色差。它是盐湖开采遗留地貌变成的旅行景观，晴天、无风、低角度光线最容易出片。",
+      "G315 戈壁路": "G315这一段最重要的是安全感，而不是摆拍。网上常见的公路大片很多是在车道中央拍摄，不建议模仿。你可以把它作为车窗风景：长直路、戈壁、远山，适合记录路途尺度。",
+      "水上雅丹": "雅丹是风蚀地貌，水上雅丹特别在于土丘与湖水共存。傍晚的侧光会让土丘阴影更立体，住在景区内的价值就是能避开大部分日间游客，看日落和星空。",
+      "察尔汗盐湖": "察尔汗是中国重要盐湖之一，尺度远大于普通观光盐湖。这里的美不是精致，而是巨大、空旷、白色结晶和绿色卤水带来的视觉冲击。反光强，墨镜和防晒比造型更重要。",
+      "茶卡盐湖": "茶卡的名字在藏语里就有“盐湖”的意思。它最知名的是天空之镜，但镜面效果极其依赖天气和风。风小时看倒影，风大时看盐白、铁轨和远山，不要把所有期待押在倒影上。",
+      "青海湖": "青海湖是中国最大的内陆咸水湖，也是这条环线从荒漠回到高原湖泊的收尾。它的重点不是某一个打卡点，而是湖面、草地、远山、云影和公路构成的大尺度空间。"
+    };
+
+    const defaultStory = "这个点更适合作为当天节奏中的停靠或补给节点。旅行中不用把每一站都塞满知识点，知道它在路线里的作用：休整、过渡、拍照或进入下一段地貌，就已经很实用。";
+
+    const localImageOverrides = {
+      "西宁城市适应": "assets/xining.jpg",
+      "门源/达坂山": "assets/qilian.jpg",
+      "祁连草原/扁都口": "assets/qilian.jpg",
+      "张掖七彩丹霞": "assets/zhangye-danxia.jpg",
+      "嘉峪关关城": "assets/jiayuguan.jpg",
+      "河西走廊戈壁公路": "assets/gobi-road.jpg",
+      "大地之子": "assets/dadi-zhizi.jpg",
+      "榆林窟": "assets/yulin-caves.jpg",
+      "鸣沙山月牙泉": "assets/mingsha-crescent.jpg",
+      "敦煌博物馆": "assets/dunhuang-night.jpg",
+      "《又见敦煌》": "assets/dunhuang-night.jpg",
+      "莫高窟": "assets/mogao.jpg",
+      "莫高窟数字展示中心": "assets/mogao.jpg",
+      "当金山路段": "assets/qilian.jpg",
+      "黑独山": "assets/gobi-road.jpg",
+      "大柴旦落脚": "assets/emerald-lake.jpg",
+      "大柴旦翡翠湖": "assets/emerald-lake.jpg",
+      "G315 戈壁路": "assets/gobi-road.jpg",
+      "水上雅丹": "assets/water-yadan.jpg",
+      "水上雅丹日出": "assets/water-yadan.jpg",
+      "察尔汗盐湖": "assets/chaka.jpg",
+      "格尔木补给": "assets/golmud.jpg",
+      "都兰中途休整": "assets/qilian.jpg",
+      "茶卡盐湖": "assets/chaka.jpg",
+      "青海湖": "assets/qinghai-lake.jpg",
+      "返程西宁": "assets/xining.jpg"
+    };
+
+    const colorTips = {
+      D1: "城市休整日：白、蓝、灰、牛仔都自然；重点是舒服和适应海拔。",
+      D2: "草原雪山适合白色、蓝色、红色；丹霞日落适合白色、牛仔蓝、正红，少穿土黄。",
+      D3: "嘉峪关土墙和蓝天反差大，白色、藏蓝、正红、黑色都清楚。",
+      D4: "沙漠和月牙泉适合白色、红色、湖蓝、黑色；爬沙丘时衣服越利索越省力。",
+      D5: "敦煌市区和剧场日：亚麻白、藏蓝、砖红都合适，晚上剧场带薄外套。",
+      D6: "莫高窟适合白、藏蓝、砖红、亚麻色；参观以舒适鞋和轻装为先。",
+      D7: "黑独山适合白色、银灰、红色；不要全黑，容易和黑色山体混在一起。",
+      D8: "翡翠湖和水上雅丹适合白色、红色、黑色轮廓、湖蓝；风大建议盘发。",
+      D9: "盐湖反光强，白色会干净、红色醒目、黑色显轮廓；墨镜比造型更重要。",
+      D10: "茶卡适合白色、红色、湖蓝、黑色；风大时别执着披发和长裙。",
+      D11: "青海湖适合白色、蓝色、红色和牛仔；湖边风大，外套要能上镜也能挡风。"
+    };
+
+    const dailyOutfits = {
+      D1: [
+        "主搭：白T或浅色薄衬衫 + 牛仔裤/运动长裤 + 轻薄外套，落地后舒服适应海拔。",
+        "颜色：城市日不必太用力，白、浅蓝、灰、牛仔色最自然，晚上夜市拍照也干净。",
+        "配件：墨镜、防晒帽先放进随身包；第一天重点是补给，不建议穿新鞋。"
+      ],
+      D2: [
+        "主搭：薄长袖打底 + 防风外套 + 长裤 + 防滑运动鞋，门源和达坂山遇风雨更稳。",
+        "颜色：草原雪山用白/蓝/红；到张掖丹霞换白衬衫、牛仔蓝或正红，避开土黄、浅咖。",
+        "配件：雨伞、帽子、墨镜都带；如果小雨，外套选浅灰/白色比黑色更提亮。"
+      ],
+      D3: [
+        "主搭：白色或藏蓝上衣 + 牛仔裤/工装裤 + 防晒衣，关城暴晒但走路不少。",
+        "颜色：嘉峪关土墙偏黄褐，白、正红、藏蓝、黑色轮廓最明显；不要全身卡其。",
+        "配件：宽檐帽、墨镜、防晒袖套；长途车上备一件薄外套防空调。"
+      ],
+      D4: [
+        "主搭：白裙/红裙可拍鸣沙山，但要内搭短裤；若想省力，用白T + 工装裤/阔腿裤更适合爬沙丘。",
+        "颜色：沙漠最吃白、红、黑、湖蓝；月牙泉旁湖蓝丝巾或红色披肩很出片。",
+        "配件：丝巾/大披肩、墨镜、口罩或魔术头巾、高帮袜/防沙鞋套；风沙大时披发容易乱。"
+      ],
+      D5: [
+        "主搭：敦煌市区可穿亚麻白衬衫/砖红连衣裙/藏蓝套装，晚上看剧场加薄外套。",
+        "颜色：市区和剧场适合低饱和但有质感的白、砖红、藏蓝、黑，照片会更高级。",
+        "配件：小包、舒适鞋；演出当天别穿太拖地的裙摆，走动式剧场更方便。"
+      ],
+      D6: [
+        "主搭：薄长袖防晒衬衫 + 长裤/半裙 + 舒适鞋，莫高窟参观以轻装和走路舒服为主。",
+        "颜色：莫高窟外景适合白、藏蓝、砖红、亚麻色；不要穿太荧光的颜色，和文化场景不协调。",
+        "配件：墨镜、帽子、水、小包；洞窟内不能拍照，造型不用过度复杂。"
+      ],
+      D7: [
+        "主搭：短袖打底 + 防风外套/薄羽绒 + 工装裤或牛仔裤，黑独山风大且地面砂石多。",
+        "颜色：黑独山最推荐白、银灰、正红；避免全黑，会和山体融在一起，也容易显闷。",
+        "配件：墨镜、润唇膏、帽绳、口罩或魔术头巾；丝巾要固定好，别被风吹跑。"
+      ],
+      D8: [
+        "主搭：翡翠湖可穿白裙/红裙短时拍照，转场 G315 和水上雅丹换防晒衣 + 防风外套。",
+        "颜色：翡翠湖适合白、红、黑、湖蓝；水上雅丹傍晚可用白色外套或红色丝巾提亮人像。",
+        "配件：盘发、墨镜、披肩、薄羽绒；晚上看星空时体感会冷，不要只带拍照衣服。"
+      ],
+      D9: [
+        "主搭：薄长袖 + 防晒衣 + 长裤，察尔汗盐湖反光强，舒适和防晒优先。",
+        "颜色：白色干净、红色醒目、黑色显轮廓；如果想温柔一点，湖蓝或浅灰也适合。",
+        "配件：墨镜必须带，另备帽子、防晒霜、鞋套或可清洗鞋；盐湖边风大不要穿太飘的裙子。"
+      ],
+      D10: [
+        "主搭：长袖 + 防风外套，茶卡如果拍裙装，外面一定套可随时穿上的保暖外套。",
+        "颜色：天空之镜适合白、红、湖蓝、黑；阴天或风大时，红色/黑色比浅色更容易从画面里跳出来。",
+        "配件：墨镜、围巾、可湿水鞋/鞋套；风大时倒影弱，穿搭重点改成轮廓感。"
+      ],
+      D11: [
+        "主搭：白衬衫/蓝色上衣 + 牛仔裤 + 防风外套，青海湖边风大，别只穿单薄裙装。",
+        "颜色：湖边用白、蓝、红、牛仔最稳；如果最后一天想轻松，白T牛仔裤也很耐看。",
+        "配件：帽子、墨镜、薄围巾；还车和赶路日，鞋子一定选最舒服的一双。"
+      ]
+    };
+
+    const foodPlans = {
+      D1: {
+        title: "西宁补给晚餐",
+        slots: [
+          "晚餐：优先吃青海手抓羊肉/炕锅羊排/牦牛酸奶，别喝酒，第一晚以适应海拔为主。",
+          "夜市：可逛大新街、莫家街或附近夜市，买酸奶、青稞类点心、烤馍、酿皮做轻量体验。",
+          "博主提醒：西宁市区吃饭选择多，不用排太满；想吃正餐尽量避开 18:30-19:30 高峰。"
+        ]
+      },
+      D2: {
+        title: "路餐 + 张掖晚餐",
+        slots: [
+          "早餐：西宁出发前吃扎实，车上备面包、牛肉干、水果和热水，门源/扁都口不要把午餐卡太死。",
+          "午餐：建议在门源或民乐简单吃面片/牛肉面，控制 40 分钟内，别耽误丹霞傍晚窗口。",
+          "晚餐：住张掖丹霞附近可搜张掖搓鱼子、炒拨拉、麻辣烫；如果看完日落太晚，优先选离酒店近的热汤面。"
+        ]
+      },
+      D3: {
+        title: "嘉峪关午餐 + 瓜州落脚",
+        slots: [
+          "早餐：张掖酒店早餐或牛肉面，今天车程长，别空腹上高速。",
+          "午餐：嘉峪关市区吃，推荐搜烤羊肉、臊子面、搓鱼子/炒面片类，顺便加油。",
+          "晚餐：瓜州以落脚为主，可吃羊肉粉汤、烤肉、家常面；买好 D4 去榆林窟路上的水和零食。"
+        ]
+      },
+      D4: {
+        title: "瓜州简餐 + 敦煌夜食",
+        slots: [
+          "早餐：瓜州早起吃简单热食，别为了早餐拖慢榆林窟时间。",
+          "午餐：榆林窟前后补给少，建议打包路餐；到敦煌后再吃正式午餐或下午茶。",
+          "晚餐：鸣沙山前不要吃太撑，推荐 16:00 前在敦煌市区吃驴肉黄面、胡羊焖饼或羊肉类；夜游结束后可少量夜宵。"
+        ]
+      },
+      D5: {
+        title: "敦煌美食日",
+        slots: [
+          "午餐：今天节奏松，适合认真吃敦煌菜：驴肉黄面、胡羊焖饼、沙葱炒蛋、烤羊排/炕羊肉。",
+          "晚餐：看《又见敦煌》前 18:00 左右吃，不要太晚；剧场不在鸣沙山，留出打车/停车时间。",
+          "博主细节：沙洲夜市适合逛和小吃，正餐可搜夜市外口碑店；牛奶鸡蛋醪糟尽量买热的现做版本。"
+        ]
+      },
+      D6: {
+        title: "莫高窟轻食安排",
+        slots: [
+          "早餐/早午餐：上午别安排重项目，可慢一点吃，补水防晒。",
+          "午餐：12:30 在市区吃饱再去莫高窟，下午参观时间长，包里带水和小零食。",
+          "晚餐：莫高窟回市区后吃敦煌羊肉、浆水面、杏皮水；饭后务必买 D7 路餐并加满油。"
+        ]
+      },
+      D7: {
+        title: "当金山路餐 + 大柴旦热饭",
+        slots: [
+          "早餐：敦煌出发前吃热食，车上带足水、能量棒、牛肉干和水果。",
+          "午餐：阿克塞后补给变少，建议在阿克塞补水上厕所，翻当金山后找安全停车点吃路餐。",
+          "晚餐：大柴旦吃热乎的，博主提到酸菜粉条和烧烤可以关注；另可搜炕锅羊肉、牦牛肉汤锅。"
+        ]
+      },
+      D8: {
+        title: "大柴旦早餐 + 水上雅丹自备",
+        slots: [
+          "早餐：大柴旦吃饱并买好午餐，翡翠湖附近别指望精细餐饮。",
+          "午餐：G315 路上以自备简餐为主，看到正规服务点就上厕所、补水。",
+          "晚餐：水上雅丹景区餐饮选择有限，订住宿时同步确认晚餐/早餐；可备泡面、自热米饭、零食兜底。"
+        ]
+      },
+      D9: {
+        title: "景区早餐 + 格尔木补给餐",
+        slots: [
+          "早餐：如果住水上雅丹景区，提前确认早餐时间；看日出后再出发更舒服。",
+          "午餐：察尔汗盐湖附近选择有限，建议打包或到格尔木再吃正餐。",
+          "晚餐：格尔木是后半程补给点，可吃炕锅羊肉、手抓羊肉、牦牛肉汤锅、面片；顺便洗衣补给。"
+        ]
+      },
+      D10: {
+        title: "都兰中转餐 + 茶卡晚餐",
+        slots: [
+          "早餐：格尔木满油满水出发，早餐吃扎实。",
+          "午餐：都兰是今天关键中转点，吃面片/牛肉面/家常炒菜并加油，别错过补给。",
+          "晚餐：茶卡镇以落脚餐为主，可吃炕锅羊肉、土火锅、面食；如果傍晚进茶卡盐湖，晚餐提前或回镇后简单吃。"
+        ]
+      },
+      D11: {
+        title: "青海湖午餐 + 西宁收尾",
+        slots: [
+          "早餐：茶卡出发前吃热食，最后一天也别空腹赶路。",
+          "午餐：青海湖边可吃湟鱼不要点，保护性鱼类不建议消费；推荐羊肉、面片、酸奶、青稞饼类。",
+          "晚餐/特产：回西宁后可买青稞饼、牦牛肉干、酸奶类伴手礼；如果当天飞，别吃太油太撑。"
+        ]
+      }
+    };
+
+    days.forEach(day => {
+      day.sights.forEach(sight => {
+        if (localImageOverrides[sight.name]) sight.img = localImageOverrides[sight.name];
+        else if (imageOverrides[sight.name]) sight.img = imageOverrides[sight.name];
+      });
+    });
+
+    const timeline = document.getElementById("timeline");
+    const mapWrap = document.getElementById("mapWrap");
+    const dayJump = document.getElementById("dayJump");
+
+    function renderMap() {
+      const points = stayPoints.map(p => `${p.x},${p.y}`).join(" ");
+      mapWrap.innerHTML = `
+        <svg class="stay-map" viewBox="0 0 820 560" role="img" aria-label="青甘大环线住宿路线示意图">
+          <rect x="14" y="14" width="792" height="532" fill="#fbfcfd" stroke="#d8dee8" rx="12"></rect>
+          <text x="42" y="55" class="map-label">青甘大环线住宿动线</text>
+          <text x="42" y="78" class="map-sub">示意方向：西宁 → 河西走廊 → 敦煌 → 柴达木盆地 → 青海湖 → 西宁</text>
+          <polyline class="map-line" points="${points}"></polyline>
+          <rect class="map-note" x="42" y="460" width="214" height="54"></rect>
+          <text x="58" y="482" class="map-sub">重点：D4-D6 连住敦煌 3 晚</text>
+          <text x="58" y="502" class="map-sub">D7 增加大柴旦，避免硬开到水上雅丹</text>
+          <rect class="map-note" x="564" y="62" width="200" height="54"></rect>
+          <text x="580" y="84" class="map-sub">U 型公路不安排专程停留</text>
+          <text x="580" y="104" class="map-sub">G315 只按安全路过处理</text>
+          ${stayPoints.map((p, i) => `
+            <g>
+              <circle class="map-dot ${p.note.includes("长途") || p.note.includes("稀疏") ? "long" : ""}" cx="${p.x}" cy="${p.y}" r="18"></circle>
+              <text x="${p.x}" y="${p.y + 4}" text-anchor="middle" class="map-sub" style="font-weight:800;fill:#24313a">${i + 1}</text>
+              <rect x="${p.x - 35}" y="${p.y - 50}" width="70" height="20" rx="10" fill="${p.night.includes("3") ? "#b95d36" : "#176b87"}"></rect>
+              <text x="${p.x}" y="${p.y - 36}" text-anchor="middle" class="map-night">${p.day}</text>
+              <text x="${p.x + 26}" y="${p.y + 4}" class="map-label">${p.place}</text>
+              <text x="${p.x + 26}" y="${p.y + 23}" class="map-sub">${p.night} · ${p.note}</text>
+            </g>
+          `).join("")}
+        </svg>
+      `;
+    }
+
+    function renderDayJump() {
+      dayJump.innerHTML = days.map((d, index) => `
+        <a href="#day-${index + 1}">
+          <b>${d.date}</b>
+          <span>${d.title}</span>
+        </a>
+      `).join("");
+    }
+
+    function render(list) {
+      timeline.innerHTML = list.map((d, index) => `
+        <details class="day" id="day-${days.indexOf(d) + 1}" ${index === 0 ? "open" : ""}>
+          <summary>
+            <div class="day-no">${d.day}</div>
+            <div class="summary-main">
+              <h2>${d.date}｜${d.title}</h2>
+              <p>${d.route}</p>
+              <div class="badges">
+                <span class="badge drive">${d.distance}</span>
+                <span class="badge">${d.drive}</span>
+                <span class="badge warn">日落 ${d.sunset}</span>
+                <span class="badge fuel">加油提醒</span>
+                ${d.noMan.includes("稀疏") || d.noMan.includes("无人") ? `<span class="badge risk">补给稀疏</span>` : ""}
+              </div>
+              <div class="day-route-strip">
+                <div class="route-stat"><strong>当天路线</strong><span>${d.route}</span></div>
+                <div class="route-stat"><strong>车程</strong><span>${d.distance} · ${d.drive}</span></div>
+                <div class="route-stat"><strong>住宿</strong><span>${d.hotel}</span></div>
+              </div>
+            </div>
+            <div class="chevron">⌄</div>
+          </summary>
+          <div class="content">
+            <section class="info">
+              <h3>时间表与分段车程</h3>
+              <div class="grid">
+                <div>
+                  <h3>推荐时间表</h3>
+                  <div class="schedule">
+                    ${d.schedule.map(s => `<div class="slot"><div class="time">${s[0]}</div><div>${s[1]}</div></div>`).join("")}
+                  </div>
+                </div>
+                <div style="grid-column: span 2;">
+                  <h3>分段车程</h3>
+                  <div class="route-list">
+                    ${d.segments.map(s => `<div class="segment"><strong>${s[0]}</strong><span>${s[1]}</span><span>${s[2]}</span></div>`).join("")}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="info">
+              <h3>餐饮安排｜${foodPlans[d.day]?.title || "当天饮食建议"}</h3>
+              <ul>${(foodPlans[d.day]?.slots || ["按当天车程就近吃热食，长途段提前备水和路餐。"]).map(t => `<li>${t}</li>`).join("")}</ul>
+            </section>
+
+            <div class="grid">
+              <section class="info">
+                <h3>天气与穿衣</h3>
+                <p>${d.weather}</p>
+                <p style="margin-top:8px">${d.clothes}</p>
+                <p style="margin-top:8px"><strong>拍照颜色：</strong>${colorTips[d.day] || "白色、红色、蓝色通常更容易从西北地貌里跳出来。"}</p>
+              </section>
+              <section class="info">
+                <h3>日落建议</h3>
+                <p>当天日落约 ${d.sunset}。建议提前 45-75 分钟抵达拍摄点，日落后 20 分钟还有余晖。</p>
+              </section>
+              <section class="info">
+                <h3>住宿</h3>
+                <p>${d.hotel}</p>
+                <span class="hotel">之后可替换为你的具体酒店名</span>
+              </section>
+            </div>
+
+            <section class="outfit-plan">
+              <h3>当天细致穿搭推荐</h3>
+              <ul>${(dailyOutfits[d.day] || [d.clothes]).map(t => `<li>${t}</li>`).join("")}</ul>
+            </section>
+
+            ${d.blogger ? `
+              <details class="day-note" open>
+                <summary>提示</summary>
+                <ul>${d.blogger.map(t => `<li>${t}</li>`).join("")}</ul>
+              </details>
+            ` : ""}
+
+            <section class="info">
+              <h3>景点照片与看点</h3>
+              <div class="spot-grid">
+                ${d.sights.map(s => `
+                  <article class="spot-card">
+                    <img src="${s.img}" alt="${s.name}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">
+                    <div class="spot-body">
+                      <h4>${s.name}</h4>
+                      <div class="spot-meta">
+                        <span>${s.time}</span>
+                      </div>
+                      <p><strong>看什么：</strong>${s.look}</p>
+                      <p><strong>拍照：</strong>${s.photo}</p>
+                      <details class="story-details">
+                        <summary>历史/深度讲解词</summary>
+                        <p>${deepStories[s.name] || defaultStory}</p>
+                      </details>
+                    </div>
+                  </article>
+                `).join("")}
+              </div>
+            </section>
+
+            <div class="grid">
+              <section class="info fuel-block">
+                <h3>加油计划</h3>
+                <p>${d.fuel}</p>
+              </section>
+              <section class="info risk-block">
+                <h3>无人区/补给判断</h3>
+                <p>${d.noMan}</p>
+              </section>
+            </div>
+
+            <section class="info">
+              <h3>细节建议</h3>
+              <ul>${d.tips.map(t => `<li>${t}</li>`).join("")}</ul>
+            </section>
+          </div>
+        </details>
+      `).join("");
+    }
+
+    renderMap();
+    renderDayJump();
+    render(days);
+
+    dayJump.addEventListener("click", (event) => {
+      const link = event.target.closest("a");
+      if (!link) return;
+      const target = document.querySelector(link.getAttribute("href"));
+      if (!target) return;
+      document.querySelectorAll("details.day").forEach(d => d.open = false);
+      target.open = true;
+      setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 0);
+    });
+
+    document.getElementById("expandAll").addEventListener("click", () => {
+      document.querySelectorAll("details.day").forEach(d => d.open = true);
+    });
+
+    document.getElementById("collapseAll").addEventListener("click", () => {
+      document.querySelectorAll("details.day").forEach(d => d.open = false);
+    });
+
+    document.getElementById("showFuel").addEventListener("click", () => {
+      render(days.filter(d => d.noMan.includes("稀疏") || d.noMan.includes("无人") || d.fuel.includes("必须")));
+      document.querySelectorAll("details.day").forEach(d => d.open = true);
+    });
+
+    document.getElementById("resetView").addEventListener("click", () => render(days));
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

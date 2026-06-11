@@ -1,0 +1,19 @@
+{
+  "name": "青甘大环线每日行程",
+  "short_name": "青甘行程",
+  "description": "青甘大环线自驾每日行程、车程、餐饮、穿搭、加油与景点攻略。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#176b87",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
